@@ -101,7 +101,19 @@ async function sendWeekly({ force = false } = {}) {
     console.log('Yine de göndermek için: npm run gonder -- zorla');
     return;
   }
-  const menu = await weeklyMenu();
+  // Site anlık açılmazsa (internet henüz gelmemiş, sunucu aksaması) bekleyip tekrar dener.
+  const waits = [30, 60, 120, 180, 300]; // saniye; toplam ~11 dakika
+  let menu;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      menu = await weeklyMenu();
+      break;
+    } catch (e) {
+      if (attempt >= waits.length) throw e;
+      console.log(`Site açılamadı (${e.message.split('\n')[0]}). ${waits[attempt]} sn sonra tekrar denenecek…`);
+      await new Promise((r) => setTimeout(r, waits[attempt] * 1000));
+    }
+  }
   if (!menu) {
     console.log('Bu hafta için sitede menü yok, mesaj gönderilmedi.');
     return;
@@ -135,11 +147,11 @@ if (command === 'gruplar') {
   }
   setTimeout(() => process.exit(0), 1000);
 } else if (command === 'gonder') {
-  // Zamanlanmış görevde internet geç gelirse bekler; 10 dakikada bitmezse vazgeçer.
+  // Zamanlanmış görevde internet geç gelirse bekler; 20 dakikada bitmezse vazgeçer.
   setTimeout(() => {
-    console.error('10 dakikada gönderilemedi (internet/WhatsApp bağlantısı yok), vazgeçildi.');
+    console.error('20 dakikada gönderilemedi (internet/WhatsApp bağlantısı yok), vazgeçildi.');
     process.exit(1);
-  }, 10 * 60 * 1000).unref();
+  }, 20 * 60 * 1000).unref();
   console.log(`--- ${new Date().toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' })} ---`);
   await sendWeekly({ force: process.argv[3] === 'zorla' });
   setTimeout(() => process.exit(0), 5000); // mesajın iletilmesi için kısa bekleme
