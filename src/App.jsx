@@ -1048,6 +1048,225 @@ const RAW_MENU_ITEMS = [
     veg: { tr: 'Fırın Sebze Sote', en: 'Oven Baked Sauteed Vegetables', c: 180 },
     side: { tr: 'Pirinç Pilavı', en: 'Rice Pilaf', c: 300 },
     extra: { tr: 'Kalburabastı', en: 'Kalburabasti Dessert', c: 300 }
+  },
+
+  // --- 2026 ARALIK MENÜSÜ ---
+
+  // 1. Hafta
+  {
+    date: '2026-12-01',
+    dayTr: 'Salı', dayEn: 'Tuesday',
+    soup: { tr: 'Domates Çorba', en: 'Tomato Soup', c: 63 },
+    main: { tr: 'Garnitürlü Fırın Tavuk', en: 'Baked Chicken with Garnish', c: 330 },
+    veg: { tr: 'Zeytinyağlı Pırasa', en: 'Leeks in Olive Oil', c: 182 },
+    side: { tr: 'Soslu Makarna', en: 'Pasta with Sauce', c: 300 },
+    extra: { tr: 'Salata Bar', en: 'Salad Bar', c: 90 }
+  },
+  {
+    date: '2026-12-02',
+    dayTr: 'Çarşamba', dayEn: 'Wednesday',
+    soup: { tr: 'Mercimek Çorba', en: 'Lentil Soup', c: 81 },
+    main: { tr: 'Püreli Köfte', en: 'Meatballs with Puree', c: 367 },
+    veg: { tr: 'Sebze Buketi', en: 'Vegetable Bouquet', c: 180 },
+    side: { tr: 'Erişte Kavurma', en: 'Sauteed Noodles', c: 525 },
+    extra: { tr: 'Ayran', en: 'Ayran (Yogurt Drink)', c: 80 }
+  },
+  {
+    date: '2026-12-03',
+    dayTr: 'Perşembe', dayEn: 'Thursday',
+    soup: { tr: 'Yoğurt Çorba', en: 'Yogurt Soup', c: 100 },
+    main: { tr: 'Etli Nohut', en: 'Chickpea Stew with Meat', c: 427 },
+    veg: { tr: 'Ispanak Borani', en: 'Spinach Borani', c: 280 },
+    side: { tr: 'Şehriyeli Pirinç Pilavı', en: 'Rice Pilaf with Orzo', c: 367 },
+    extra: { tr: 'Velvet Pasta', en: 'Velvet Cake', c: 380 }
+  },
+  {
+    date: '2026-12-04',
+    dayTr: 'Cuma', dayEn: 'Friday',
+    soup: { tr: 'Ezogelin Çorba', en: 'Ezogelin Soup', c: 67 },
+    main: { tr: 'Karnıyarık', en: 'Split Eggplant with Minced Meat (Karnıyarık)', c: 285 },
+    veg: { tr: 'Fırın Türlü', en: 'Baked Mixed Vegetables', c: 177 },
+    side: { tr: 'Bulgur Pilavı', en: 'Bulgur Pilaf', c: 285 },
+    extra: { tr: 'Cacık', en: 'Tzatziki', c: 82 }
+  },
+
+  // 2. Hafta
+  {
+    date: '2026-12-07',
+    dayTr: 'Pazartesi', dayEn: 'Monday',
+    soup: { tr: 'Köylü Çorba', en: 'Village Soup', c: 120 },
+    main: { tr: 'Piliç Fajita', en: 'Chicken Fajita', c: 422 },
+    veg: { tr: 'Fırın Karnabahar', en: 'Baked Cauliflower', c: 245 },
+    side: { tr: 'Pirinç Pilavı', en: 'Rice Pilaf', c: 367 },
+    extra: { tr: 'Salata Bar', en: 'Salad Bar', c: 90 }
+  },
+  {
+    date: '2026-12-08',
+    dayTr: 'Salı', dayEn: 'Tuesday',
+    soup: { tr: 'Ezogelin Çorba', en: 'Ezogelin Soup', c: 67 },
+    main: { tr: 'Fırın Patates Oturtma', en: 'Baked Potato Oturtma', c: 450 },
+    veg: { tr: 'Zeytinyağlı Pırasa', en: 'Leeks in Olive Oil', c: 182 },
+    side: { tr: 'Napoliten Makarna', en: 'Neapolitan Pasta', c: 300 },
+    extra: { tr: 'Tiramisu', en: 'Tiramisu', c: 440 }
+  },
+  {
+    date: '2026-12-09',
+    dayTr: 'Çarşamba', dayEn: 'Wednesday',
+    soup: { tr: 'Yayla Çorba', en: 'Yayla (Yogurt) Soup', c: 100 },
+    main: { tr: 'İzmir Köfte', en: 'Izmir Meatballs', c: 350 },
+    veg: { tr: 'Bezelye Yemeği', en: 'Peas Dish', c: 260 },
+    side: { tr: 'Sebzeli Bulgur Pilavı', en: 'Bulgur Pilaf with Vegetables', c: 285 },
+    extra: { tr: 'Karışık İçecek', en: 'Mixed Beverage', c: 104 }
+  },
+  {
+    date: '2026-12-10',
+    dayTr: 'Perşembe', dayEn: 'Thursday',
+    soup: { tr: 'Zerdeçallı Mercimek Çorba', en: 'Turmeric Lentil Soup', c: 81 },
+    main: { tr: 'Etli Kuru Fasülye', en: 'White Bean Stew with Meat', c: 292 },
+    veg: { tr: 'Zeytinyağlı Brokoli', en: 'Broccoli in Olive Oil', c: 90 },
+    side: { tr: 'Şehriyeli Pirinç Pilavı', en: 'Rice Pilaf with Orzo', c: 367 },
+    extra: { tr: 'Supangle', en: 'Supangle (Chocolate Pudding)', c: 286 }
+  },
+  {
+    date: '2026-12-11',
+    dayTr: 'Cuma', dayEn: 'Friday',
+    soup: { tr: 'Toyga Çorba', en: 'Toyga Soup', c: 96 },
+    main: { tr: 'Bahçıvan Kebabı', en: 'Gardener\'s Kebab', c: 357 },
+    veg: { tr: 'Ispanak Borani', en: 'Spinach Borani', c: 280 },
+    side: { tr: 'Peynirli Börek', en: 'Cheese Pastry (Börek)', c: 324 },
+    extra: { tr: 'Meyve', en: 'Fruit', c: 55 }
+  },
+
+  // 3. Hafta
+  {
+    date: '2026-12-14',
+    dayTr: 'Pazartesi', dayEn: 'Monday',
+    soup: { tr: 'Mercimek Çorba', en: 'Lentil Soup', c: 81 },
+    main: { tr: 'Fırın Tavuk Baget', en: 'Baked Chicken Drumsticks', c: 330 },
+    veg: { tr: 'Zeytinyağlı Brokoli', en: 'Broccoli in Olive Oil', c: 90 },
+    side: { tr: 'Şehriyeli Pirinç Pilavı', en: 'Rice Pilaf with Orzo', c: 367 },
+    extra: { tr: 'Salata Bar', en: 'Salad Bar', c: 90 }
+  },
+  {
+    date: '2026-12-15',
+    dayTr: 'Salı', dayEn: 'Tuesday',
+    soup: { tr: 'Arapaşı Çorba', en: 'Arabasi Soup', c: 111 },
+    main: { tr: 'Kıymalı Ispanak', en: 'Spinach with Minced Meat', c: 190 },
+    veg: { tr: 'Patates Yemeği', en: 'Potato Dish', c: 240 },
+    side: { tr: 'Sebzeli Kuskus', en: 'Couscous with Vegetables', c: 305 },
+    extra: { tr: 'Profiterol', en: 'Profiterole', c: 357 }
+  },
+  {
+    date: '2026-12-16',
+    dayTr: 'Çarşamba', dayEn: 'Wednesday',
+    soup: { tr: 'Süzme Mercimek Çorba', en: 'Strained Lentil Soup', c: 81 },
+    main: { tr: 'Dalyan Köfte', en: 'Dalyan Meatloaf', c: 400 },
+    veg: { tr: 'Fırın Karnabahar', en: 'Baked Cauliflower', c: 177 },
+    side: { tr: 'Bulgur Pilavı', en: 'Bulgur Pilaf', c: 285 },
+    extra: { tr: 'Tarator', en: 'Tarator', c: 153 }
+  },
+  {
+    date: '2026-12-17',
+    dayTr: 'Perşembe', dayEn: 'Thursday',
+    soup: { tr: 'Sebze Çorba', en: 'Vegetable Soup', c: 66 },
+    main: { tr: 'Hatay Usulü Tavuk Döner + Turşu', en: 'Hatay Style Chicken Doner & Pickles', c: 300 },
+    veg: { tr: 'Kabak Mücver', en: 'Zucchini Fritters', c: 130 },
+    side: { tr: 'Pirinç Pilavı', en: 'Rice Pilaf', c: 367 },
+    extra: { tr: 'Karışık İçecek', en: 'Mixed Beverage', c: 104 }
+  },
+  {
+    date: '2026-12-18',
+    dayTr: 'Cuma', dayEn: 'Friday',
+    soup: { tr: 'Ezogelin Çorba', en: 'Ezogelin Soup', c: 67 },
+    main: { tr: 'Mantı + Yoğurt', en: 'Manti (Turkish Dumplings) with Yogurt', c: 425 },
+    veg: { tr: 'Zeytinyağlı Fasülye', en: 'Green Beans in Olive Oil', c: 160 },
+    side: { tr: 'Barbunya Pilaki', en: 'Pinto Beans in Olive Oil (Barbunya Pilaki)', c: 580 },
+    extra: { tr: 'Browni', en: 'Brownie', c: 382 }
+  },
+
+  // 4. Hafta
+  {
+    date: '2026-12-21',
+    dayTr: 'Pazartesi', dayEn: 'Monday',
+    soup: { tr: 'Mercimek Çorba', en: 'Lentil Soup', c: 81 },
+    main: { tr: 'Piliç Elbasan Tava', en: 'Chicken Elbasan Pan', c: 502 },
+    veg: { tr: 'Beşamel Soslu Ispanak', en: 'Spinach with Bechamel Sauce', c: 280 },
+    side: { tr: 'Pirinç Pilavı', en: 'Rice Pilaf', c: 367 },
+    extra: { tr: 'Salata Bar', en: 'Salad Bar', c: 90 }
+  },
+  {
+    date: '2026-12-22',
+    dayTr: 'Salı', dayEn: 'Tuesday',
+    soup: { tr: 'Anadolu Çorba', en: 'Anatolian Soup', c: 130 },
+    main: { tr: 'Şehriyeli Güveç', en: 'Casserole with Vermicelli', c: 502 },
+    veg: { tr: 'Fırın Karnabahar', en: 'Baked Cauliflower', c: 245 },
+    side: { tr: 'Gül Böreği', en: 'Rose Pastry (Gül Börek)', c: 367 },
+    extra: { tr: 'Dilim Yaş Pasta', en: 'Slice of Cake', c: 380 }
+  },
+  {
+    date: '2026-12-23',
+    dayTr: 'Çarşamba', dayEn: 'Wednesday',
+    soup: { tr: 'Yayla Çorba', en: 'Yayla (Yogurt) Soup', c: 100 },
+    main: { tr: 'Hamburger Köfte + Fırın Patates', en: 'Hamburger Patty & Baked Potatoes', c: 600 },
+    veg: { tr: 'Pırasa Yemeği', en: 'Leek Dish', c: 182 },
+    side: { tr: 'Salçalı Makarna', en: 'Pasta with Tomato Paste', c: 300 },
+    extra: { tr: 'Karışık İçecek', en: 'Mixed Beverage', c: 104 }
+  },
+  {
+    date: '2026-12-24',
+    dayTr: 'Perşembe', dayEn: 'Thursday',
+    soup: { tr: 'Ezogelin Çorba', en: 'Ezogelin Soup', c: 67 },
+    main: { tr: 'Etli Nohut', en: 'Chickpea Stew with Meat', c: 427 },
+    veg: { tr: 'Kabak Kalye', en: 'Zucchini Stew', c: 160 },
+    side: { tr: 'Pirinç Pilavı', en: 'Rice Pilaf', c: 367 },
+    extra: { tr: 'Havuç Dilim Baklava', en: 'Carrot Slice Baklava', c: 412 }
+  },
+  {
+    date: '2026-12-25',
+    dayTr: 'Cuma', dayEn: 'Friday',
+    soup: { tr: 'Tutmaç Çorba', en: 'Tutmac Soup', c: 96 },
+    main: { tr: 'Kıymalı Sebze Kebabı', en: 'Vegetable Kebab with Minced Meat', c: 282 },
+    veg: { tr: 'Fırın Türlü', en: 'Baked Mixed Vegetables', c: 177 },
+    side: { tr: 'Domatesli Bulgur Pilavı', en: 'Tomato Bulgur Pilaf', c: 322 },
+    extra: { tr: 'Haydari', en: 'Haydari (Yogurt Dip)', c: 96 }
+  },
+
+  // 5. Hafta
+  {
+    date: '2026-12-28',
+    dayTr: 'Pazartesi', dayEn: 'Monday',
+    soup: { tr: 'Mercimek Çorba', en: 'Lentil Soup', c: 81 },
+    main: { tr: 'Kıymalı Ispanak', en: 'Spinach with Minced Meat', c: 190 },
+    veg: { tr: 'Beşamel Soslu Brokoli', en: 'Broccoli with Bechamel Sauce', c: 280 },
+    side: { tr: 'Penne Makarna', en: 'Penne Pasta', c: 300 },
+    extra: { tr: 'Haşhaşlı Revani', en: 'Poppy Seed Revani', c: 300 }
+  },
+  {
+    date: '2026-12-29',
+    dayTr: 'Salı', dayEn: 'Tuesday',
+    soup: { tr: 'Şehriye Çorba', en: 'Vermicelli Soup', c: 120 },
+    main: { tr: 'Tavuk Tantuni + Söğüş', en: 'Chicken Tantuni & Cold Cuts', c: 240 },
+    veg: { tr: 'Sebze Mix', en: 'Mixed Vegetables', c: 180 },
+    side: { tr: 'Mercimekli Bulgur Pilavı', en: 'Bulgur Pilaf with Lentils', c: 310 },
+    extra: { tr: 'Ayran', en: 'Ayran (Yogurt Drink)', c: 80 }
+  },
+  {
+    date: '2026-12-30',
+    dayTr: 'Çarşamba', dayEn: 'Wednesday',
+    soup: { tr: 'Tavuk Suyu Çorba', en: 'Chicken Broth Soup', c: 108 },
+    main: { tr: 'Etli Kuru Fasülye', en: 'White Bean Stew with Meat', c: 292 },
+    veg: { tr: 'Kabak Sandal', en: 'Zucchini Boats', c: 160 },
+    side: { tr: 'Pirinç Pilavı', en: 'Rice Pilaf', c: 367 },
+    extra: { tr: 'Puding', en: 'Pudding', c: 253 }
+  },
+  {
+    date: '2026-12-31',
+    dayTr: 'Perşembe', dayEn: 'Thursday',
+    soup: { tr: 'Ezogelin Çorba', en: 'Ezogelin Soup', c: 67 },
+    main: { tr: 'Ekşili Köfte', en: 'Sour Meatballs', c: 327 },
+    veg: { tr: 'Patates Borani', en: 'Potato Borani', c: 250 },
+    side: { tr: 'Cevizli Erişte', en: 'Noodles with Walnuts', c: 550 },
+    extra: { tr: 'Salata Bar', en: 'Salad Bar', c: 90 }
   }
 ];
 
