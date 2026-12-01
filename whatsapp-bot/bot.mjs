@@ -2,7 +2,7 @@
 //   npm run gruplar  -> üyesi olduğun grupları ve kimliklerini listeler
 //   npm run gonder   -> haftanın menüsünü (siteden alınan kart görüntüsü) hemen GROUP_ID grubuna gönderir
 //   npm run baslat   -> sürekli açık kalır, CRON zamanında (varsayılan pazar 21:00, gelecek haftanın menüsü) otomatik gönderir
-import makeWASocket, { areJidsSameUser, DisconnectReason, fetchLatestBaileysVersion, useMultiFileAuthState } from 'baileys';
+import makeWASocket, { areJidsSameUser, DisconnectReason, fetchLatestBaileysVersion, fetchLatestWaWebVersion, useMultiFileAuthState } from 'baileys';
 import cron from 'node-cron';
 import pino from 'pino';
 import qrcode from 'qrcode-terminal';
@@ -23,9 +23,21 @@ let sock = null;
 let waiters = [];
 const waitOpen = () => (sock ? Promise.resolve(sock) : new Promise((res, rej) => waiters.push({ res, rej })));
 
+// WhatsApp eski sürüm numarasıyla bağlananları reddediyor (hata 405). Güncel sürümü her bağlantıda
+// doğrudan WhatsApp Web'den alır; alınamazsa Baileys'in yayımladığı numaraya düşer.
+async function currentWaVersion() {
+  // Gerekirse .env içinde elle verilebilir, ör. WA_VERSION=2.3000.1012345678
+  const manual = process.env.WA_VERSION?.split('.').map(Number);
+  if (manual?.length === 3 && manual.every(Number.isInteger)) return manual;
+  const web = await fetchLatestWaWebVersion().catch(() => ({ isLatest: false }));
+  if (web.isLatest) return web.version;
+  const { version } = await fetchLatestBaileysVersion();
+  return version;
+}
+
 async function connect() {
   const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
-  const { version } = await fetchLatestBaileysVersion();
+  const version = await currentWaVersion();
   const s = makeWASocket({ auth: state, version, logger: pino({ level: 'silent' }) });
   s.ev.on('creds.update', saveCreds);
 
