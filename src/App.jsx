@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useLayoutEffect } from 'react';
-import { ChevronRight, ChevronLeft, Clock, Moon, Sun, Leaf } from 'lucide-react';
+import { ChevronRight, ChevronLeft, Clock, Moon, Sun, RefreshCw } from 'lucide-react';
 
 // Çoklu Dil Desteği İçin Veri Yapısı
 const RAW_MENU_ITEMS = [
@@ -1393,7 +1393,7 @@ const DailyMenu = ({ menu, compact = false, wide = false, isEnglish }) => {
                 : 'border-zinc-300 text-zinc-700 group-hover:border-green-700 group-hover:text-green-700 dark:border-zinc-700 dark:text-zinc-300 dark:group-hover:border-green-400 dark:group-hover:text-green-400'
                 }`}
               >
-                <Leaf size={12} aria-hidden="true" />
+                <RefreshCw size={12} strokeWidth={2.5} aria-hidden="true" className="transition-transform duration-300 group-hover:rotate-180" />
                 {texts.veg}
               </span>
             </Dish>
@@ -1576,9 +1576,9 @@ export default function AGUDiningApp() {
       </header>
 
       <main className="flex-1 px-4 py-2">
-        <div className="mx-auto max-w-xl lg:flex lg:max-w-6xl lg:items-center lg:justify-between">
+        <div className="mx-auto max-w-xl">
           {/* Görünüm seçici */}
-          <div className="flex rounded-xl bg-zinc-100 p-1 dark:bg-zinc-900 lg:w-80">
+          <div className="flex rounded-xl bg-zinc-100 p-1 dark:bg-zinc-900">
             {['daily', 'weekly', 'monthly'].map((mode) => (
               <button
                 key={mode}
@@ -1596,7 +1596,7 @@ export default function AGUDiningApp() {
           </div>
 
           {/* Tarih: tek yerde; "bugün" durumu veya bugüne dönüş altında */}
-          <div className="my-4 flex items-center justify-between gap-2 lg:w-96">
+          <div className="my-4 flex items-center justify-between gap-2">
             <button type="button" onClick={() => changeDate(-1)} className={`${ICON_BUTTON} -ml-2`} aria-label={texts.prev}>
               <ChevronLeft size={22} aria-hidden="true" />
             </button>
