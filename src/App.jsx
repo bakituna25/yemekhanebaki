@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect } from 'react';
 import { ChevronRight, ChevronLeft, Clock, Moon, Sun, RefreshCw } from 'lucide-react';
+import { Button, SegmentedControl } from 'glisse';
 
 // Çoklu Dil Desteği İçin Veri Yapısı
 const RAW_MENU_ITEMS = [
@@ -1295,7 +1296,8 @@ const LABELS = {
     nextWorkday: 'Sonraki İş Günü',
     hours: 'Servis saati',
     switchLang: 'Switch to English',
-    toggleTheme: 'Temayı değiştir'
+    toggleTheme: 'Temayı değiştir',
+    view: 'Görünüm'
   },
   en: {
     daily: 'Daily',
@@ -1323,7 +1325,8 @@ const LABELS = {
     nextWorkday: 'Next Workday',
     hours: 'Serving hours',
     switchLang: "Türkçe'ye Geç",
-    toggleTheme: 'Toggle dark mode'
+    toggleTheme: 'Toggle dark mode',
+    view: 'View'
   }
 };
 
@@ -1338,29 +1341,30 @@ const addDays = (date, days) => {
 
 const getMonday = (date) => addDays(date, -((date.getDay() + 6) % 7));
 
-const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-agu-red dark:focus-visible:outline-red-400';
-const ICON_BUTTON = `inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white ${FOCUS}`;
 const ROW = 'flex w-full items-center justify-between gap-4 py-3 text-left';
+const MUTED = 'text-zinc-600 dark:text-zinc-300';
+const RED = 'text-agu-red dark:text-red-400';
+const LINES = 'divide-zinc-200 border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800';
 
 const Calories = ({ value }) => (
-  <span className="shrink-0 whitespace-nowrap text-sm tabular-nums text-zinc-500 dark:text-zinc-400">
+  <span className={`shrink-0 whitespace-nowrap text-sm tabular-nums ${MUTED}`}>
     {value} kcal
   </span>
 );
 
 const Dish = ({ label, name, children, isVeg = false }) => (
   <span className="min-w-0">
-    <span className={`block text-base font-medium leading-snug ${isVeg ? 'text-green-700 dark:text-green-400' : 'text-zinc-900 dark:text-zinc-100'}`}>
+    <span className={`block text-base font-medium leading-snug ${isVeg ? 'text-green-800 dark:text-green-300' : ''}`}>
       {name}
     </span>
-    <span className="mt-0.5 flex items-center gap-2 text-sm text-zinc-500 dark:text-zinc-400">
+    <span className={`mt-0.5 flex flex-wrap items-center gap-2 text-sm ${MUTED}`}>
       {label}
       {children}
     </span>
   </span>
 );
 
-const DailyMenu = ({ menu, compact = false, wide = false, isEnglish }) => {
+const DailyMenu = ({ menu, heading = null, compact = false, wide = false, isEnglish }) => {
   const [isVegMode, setIsVegMode] = useState(false);
   const lang = isEnglish ? 'en' : 'tr';
   const texts = LABELS[lang];
@@ -1368,11 +1372,12 @@ const DailyMenu = ({ menu, compact = false, wide = false, isEnglish }) => {
   const total = menu.soup.c + mainDish.c + menu.side.c + menu.extra.c;
 
   // wide: geniş ekranda satırlar dört sütuna dönüşür
-  const row = wide ? `${ROW} lg:h-full lg:flex-col lg:items-start lg:px-5 lg:py-5` : ROW;
+  const row = wide ? `${ROW} lg:h-full lg:flex-col lg:items-start lg:px-5 lg:py-4` : ROW;
 
   return (
     <div>
-      <ul className={`${wide ? 'lg:grid lg:grid-cols-4 lg:divide-x lg:divide-y-0' : ''} divide-y divide-zinc-200 border-y border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800`}>
+      {heading}
+      <ul className={`${wide ? 'lg:grid lg:grid-cols-4 lg:divide-x lg:divide-y-0' : ''} divide-y border-y ${LINES}`}>
         <li className={row}>
           <Dish label={texts.soup} name={menu.soup[lang]} />
           <Calories value={menu.soup.c} />
@@ -1385,7 +1390,7 @@ const DailyMenu = ({ menu, compact = false, wide = false, isEnglish }) => {
             onClick={() => setIsVegMode(!isVegMode)}
             aria-pressed={isVegMode}
             title={isVegMode ? texts.switchMain : texts.switchVeg}
-            className={`${row} group select-none ${FOCUS}`}
+            className={`${row} group select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-agu-red dark:focus-visible:outline-red-400`}
           >
             <Dish label={texts.main} name={mainDish[lang]} isVeg={isVegMode}>
               <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium transition-colors ${isVegMode
@@ -1414,10 +1419,10 @@ const DailyMenu = ({ menu, compact = false, wide = false, isEnglish }) => {
         )}
       </ul>
 
-      <p className="flex items-baseline justify-between gap-4 pt-3 font-semibold">
+      <p className={`flex items-baseline justify-between gap-4 pt-3 font-semibold ${wide ? 'lg:justify-start lg:px-5' : ''}`}>
         <span>{texts.totalCal}</span>
         <span className="whitespace-nowrap text-lg tabular-nums">
-          <span className="text-agu-red dark:text-red-400">{total}</span> kcal
+          <span className={RED}>{total}</span> kcal
         </span>
       </p>
     </div>
@@ -1425,9 +1430,11 @@ const DailyMenu = ({ menu, compact = false, wide = false, isEnglish }) => {
 };
 
 const EmptyState = ({ title, description, children }) => (
-  <div className="border-y border-zinc-200 py-16 text-center dark:border-zinc-800">
-    <h2 className="text-lg font-semibold">{title}</h2>
-    <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{description}</p>
+  <div className="text-center">
+    <div className={`border-y py-14 ${LINES}`}>
+      <h2 className="text-lg font-semibold">{title}</h2>
+      <p className={`mt-1 text-sm ${MUTED}`}>{description}</p>
+    </div>
     {children}
   </div>
 );
@@ -1447,6 +1454,7 @@ export default function AGUDiningApp() {
   // Layout effect: ilk boyamadan önce uygulanır, tema yanıp sönmez
   useLayoutEffect(() => {
     document.documentElement.classList.toggle('dark', isDarkMode);
+    document.documentElement.dataset.theme = isDarkMode ? 'dark' : 'light';
     localStorage.setItem('darkMode', String(isDarkMode));
   }, [isDarkMode]);
 
@@ -1517,14 +1525,13 @@ export default function AGUDiningApp() {
           {isWeekend && (
             <div className="mt-6 flex flex-wrap justify-center gap-2">
               {/* Cumartesi/Pazar'dan Cuma'ya veya Pazartesi'ye atla */}
-              <button type="button" onClick={() => setCurrentRefDate(addDays(currentRefDate, weekday === 6 ? -1 : -2))} className={`${ICON_BUTTON} border border-zinc-300 px-3 text-sm font-medium dark:border-zinc-700`}>
-                <ChevronLeft size={16} aria-hidden="true" />
+              <Button size="lg" icon={<ChevronLeft aria-hidden="true" />} onClick={() => setCurrentRefDate(addDays(currentRefDate, weekday === 6 ? -1 : -2))}>
                 {texts.prevWorkday}
-              </button>
-              <button type="button" onClick={() => setCurrentRefDate(addDays(currentRefDate, weekday === 6 ? 2 : 1))} className={`${ICON_BUTTON} border border-zinc-300 px-3 text-sm font-medium dark:border-zinc-700`}>
+              </Button>
+              <Button size="lg" onClick={() => setCurrentRefDate(addDays(currentRefDate, weekday === 6 ? 2 : 1))}>
                 {texts.nextWorkday}
                 <ChevronRight size={16} aria-hidden="true" />
-              </button>
+              </Button>
             </div>
           )}
         </EmptyState>
@@ -1536,20 +1543,21 @@ export default function AGUDiningApp() {
     }
 
     return (
-      <div className="grid grid-cols-1 gap-x-10 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-3" data-glisse-refraction="off">
         {filteredMenus.map((menu) => {
           const [y, m, d] = menu.date.split('-').map(Number);
-          const isToday = menu.date === todayStr;
+          const heading = (
+            <h2 className={`flex min-h-10 items-center justify-between gap-3 pb-2 text-lg font-semibold ${menu.date === todayStr ? RED : ''}`}>
+              <span>
+                {isEnglish ? menu.dayEn : menu.dayTr}{' '}
+                <span className="font-normal">{new Date(y, m - 1, d).toLocaleDateString(locale, { day: 'numeric', month: 'long' })}</span>
+              </span>
+              {menu.date === todayStr && <span className="text-sm text-zinc-900 dark:text-white">{texts.today}</span>}
+            </h2>
+          );
           return (
             <section key={menu.date}>
-              <h2 className="mb-2 flex items-center justify-between gap-3 text-lg font-semibold text-agu-red dark:text-red-400">
-                <span>
-                  {isEnglish ? menu.dayEn : menu.dayTr}{' '}
-                  <span className="font-normal">{new Date(y, m - 1, d).toLocaleDateString(locale, { day: 'numeric', month: 'long' })}</span>
-                </span>
-                {isToday && <span className="rounded-full bg-agu-red px-2.5 py-0.5 text-xs text-white">{texts.today}</span>}
-              </h2>
-              <DailyMenu menu={menu} compact={viewMode === 'monthly'} isEnglish={isEnglish} />
+              <DailyMenu menu={menu} heading={heading} compact={viewMode === 'monthly'} isEnglish={isEnglish} />
             </section>
           );
         })}
@@ -1558,61 +1566,47 @@ export default function AGUDiningApp() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-hidden bg-white font-sans text-zinc-900 selection:bg-agu-red selection:text-white dark:bg-black dark:text-zinc-100">
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-white font-sans text-zinc-900 selection:bg-agu-red selection:text-white dark:bg-black dark:text-zinc-100" style={{ '--lg-fill': '#C41230' }}>
       <header className="mx-auto flex h-16 w-full max-w-xl items-center justify-between px-4 lg:max-w-6xl">
-        <p className="flex items-center gap-2 text-sm font-medium tabular-nums text-zinc-600 dark:text-zinc-400" title={texts.hours}>
+        <p className={`flex items-center gap-2 text-sm font-medium tabular-nums ${MUTED}`} title={texts.hours}>
           <Clock size={16} aria-hidden="true" />
           <span className="sr-only">{texts.hours}: </span>
           11.00 - 14.30
         </p>
-        <div className="-mr-2 flex items-center">
-          <button type="button" onClick={() => setIsEnglish(!isEnglish)} className={`${ICON_BUTTON} px-2 text-sm font-semibold`} title={texts.switchLang}>
+        <div className="flex items-center gap-2">
+          <Button size="lg" onClick={() => setIsEnglish(!isEnglish)} title={texts.switchLang}>
             {isEnglish ? 'EN' : 'TR'}
-          </button>
-          <button type="button" onClick={() => setIsDarkMode(!isDarkMode)} className={ICON_BUTTON} aria-label={texts.toggleTheme}>
-            {isDarkMode ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
-          </button>
+          </Button>
+          <Button size="lg" onClick={() => setIsDarkMode(!isDarkMode)} aria-label={texts.toggleTheme} icon={isDarkMode ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />} />
         </div>
       </header>
 
       <main className="flex-1 px-4 py-2">
         <div className="mx-auto max-w-xl">
-          {/* Görünüm seçici */}
-          <div className="flex rounded-xl bg-zinc-100 p-1 dark:bg-zinc-900">
-            {['daily', 'weekly', 'monthly'].map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => setViewMode(mode)}
-                aria-pressed={viewMode === mode}
-                className={`h-10 flex-1 rounded-lg text-sm font-medium ${FOCUS} ${viewMode === mode
-                  ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-white'
-                  : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
-                  }`}
-              >
-                {texts[mode]}
-              </button>
-            ))}
+          <div className="flex justify-center">
+            <SegmentedControl
+              aria-label={texts.view}
+              size="lg"
+              items={['daily', 'weekly', 'monthly'].map((mode) => ({ value: mode, label: texts[mode] }))}
+              value={viewMode}
+              onValueChange={setViewMode}
+            />
           </div>
 
           {/* Tarih: tek yerde; "bugün" durumu veya bugüne dönüş altında */}
-          <div className="my-4 flex items-center justify-between gap-2">
-            <button type="button" onClick={() => changeDate(-1)} className={`${ICON_BUTTON} -ml-2`} aria-label={texts.prev}>
-              <ChevronLeft size={22} aria-hidden="true" />
-            </button>
-            <div className="flex min-w-0 flex-col items-center text-center">
-              <h1 className="text-xl font-bold text-agu-red dark:text-red-400 lg:text-2xl">{getNavTitle()}</h1>
+          <div className="my-4 flex items-start justify-between gap-2">
+            <Button size="lg" onClick={() => changeDate(-1)} aria-label={texts.prev} icon={<ChevronLeft aria-hidden="true" />} />
+            <div className="flex min-w-0 flex-col items-center gap-2 text-center">
+              <div className="flex min-h-10 items-center">
+                <h1 className={`text-lg font-bold lg:text-2xl ${viewMode === 'daily' && isCurrentPeriod ? RED : ''}`}>{getNavTitle()}</h1>
+              </div>
               {isCurrentPeriod ? (
-                <p className="text-sm font-semibold leading-7 text-agu-red dark:text-red-400">{periodLabel}</p>
+                <p className="flex h-7 items-center text-sm font-semibold">{periodLabel}</p>
               ) : (
-                <button type="button" onClick={() => setCurrentRefDate(new Date())} className={`rounded px-2 text-sm leading-7 text-zinc-600 underline underline-offset-4 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white ${FOCUS}`}>
-                  {texts.backToToday}
-                </button>
+                <Button size="sm" onClick={() => setCurrentRefDate(new Date())}>{texts.backToToday}</Button>
               )}
             </div>
-            <button type="button" onClick={() => changeDate(1)} className={`${ICON_BUTTON} -mr-2`} aria-label={texts.next}>
-              <ChevronRight size={22} aria-hidden="true" />
-            </button>
+            <Button size="lg" onClick={() => changeDate(1)} aria-label={texts.next} icon={<ChevronRight aria-hidden="true" />} />
           </div>
         </div>
 
@@ -1622,7 +1616,7 @@ export default function AGUDiningApp() {
       </main>
 
       <footer className="py-6 text-center">
-        <span className="select-none text-xs font-semibold tracking-widest text-zinc-400 dark:text-zinc-700">BTY</span>
+        <span className="select-none text-xs font-semibold tracking-widest text-zinc-600 dark:text-zinc-500">BTY</span>
       </footer>
     </div>
   );
