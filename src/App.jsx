@@ -1,8 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Calendar, ChevronRight, ChevronLeft, Utensils, Info, MapPin, Clock, Moon, Sun, Grid, List, Leaf, ArrowRightLeft, RefreshCw, Languages } from 'lucide-react';
-
-// AGÜ Kurumsal Renkleri:
-// Kırmızı: #C41230
+import React, { useState, useEffect, useLayoutEffect } from 'react';
+import { ChevronRight, ChevronLeft, Clock, Moon, Sun, Leaf } from 'lucide-react';
 
 // Çoklu Dil Desteği İçin Veri Yapısı
 const RAW_MENU_ITEMS = [
@@ -1282,7 +1279,6 @@ const LABELS = {
     side: 'Yan Yemek',
     extra: 'Ekstra',
     totalCal: 'Toplam Kalori',
-    todayMenu: 'BUGÜNÜN MENÜSÜ',
     noData: 'Veri Bulunamadı',
     noService: 'Yemek Servisi Yok',
     noServiceDesc: 'Bu tarih için yemekhane kapalı veya menü planlanmamış.',
@@ -1290,8 +1286,16 @@ const LABELS = {
     switchVeg: 'Vejetaryen Menüye Geç',
     switchMain: 'Klasik Menüye Geç',
     today: 'Bugün',
+    thisWeek: 'Bu hafta',
+    thisMonth: 'Bu ay',
+    backToToday: 'Bugüne dön',
+    prev: 'Önceki',
+    next: 'Sonraki',
     prevWorkday: 'Önceki İş Günü',
-    nextWorkday: 'Sonraki İş Günü'
+    nextWorkday: 'Sonraki İş Günü',
+    hours: 'Servis saati',
+    switchLang: 'Switch to English',
+    toggleTheme: 'Temayı değiştir'
   },
   en: {
     daily: 'Daily',
@@ -1303,7 +1307,6 @@ const LABELS = {
     side: 'Side Dish',
     extra: 'Extra',
     totalCal: 'Total Calories',
-    todayMenu: "TODAY'S MENU",
     noData: 'No Data Found',
     noService: 'No Service',
     noServiceDesc: 'The cafeteria is closed or no menu is planned for this date.',
@@ -1311,504 +1314,315 @@ const LABELS = {
     switchVeg: 'Switch to Vegetarian Menu',
     switchMain: 'Switch to Classic Menu',
     today: 'Today',
+    thisWeek: 'This week',
+    thisMonth: 'This month',
+    backToToday: 'Back to today',
+    prev: 'Previous',
+    next: 'Next',
     prevWorkday: 'Prev Workday',
-    nextWorkday: 'Next Workday'
+    nextWorkday: 'Next Workday',
+    hours: 'Serving hours',
+    switchLang: "Türkçe'ye Geç",
+    toggleTheme: 'Toggle dark mode'
   }
 };
 
-const getTodayDateString = () => {
-  const d = new Date();
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+const toDateString = (d) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+const addDays = (date, days) => {
+  const d = new Date(date);
+  d.setDate(d.getDate() + days);
+  return d;
 };
 
-const MealCard = ({ title, item, isVeg = false, toggleAction = null }) => (
-  <div
-    onClick={toggleAction}
-    className={`flex items-center py-3 sm:py-4 border-b border-gray-100 dark:border-slate-700/50 last:border-0 hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors px-2.5 sm:px-3 rounded-lg -mx-1 sm:-mx-2 ${toggleAction ? 'cursor-pointer group select-none active:bg-gray-100 dark:active:bg-slate-800' : ''}`}
-  >
+const getMonday = (date) => addDays(date, -((date.getDay() + 6) % 7));
 
-    <div className="flex-1 min-w-0 mr-4">
-      {/* Başlık ve İkon */}
-      <div className="flex items-center gap-2 mb-0.5">
-        <span className={`text-xs uppercase tracking-wider font-bold transition-colors ${toggleAction ? 'group-hover:text-gray-600 dark:group-hover:text-slate-300' : ''} text-gray-400 dark:text-slate-500`}>
-          {title}
-        </span>
-        {toggleAction && (
-          <RefreshCw
-            size={12}
-            strokeWidth={2.5}
-            className={`transition-all duration-300 ${isVeg ? "text-green-600 dark:text-green-400" : "text-gray-400 dark:text-slate-600"} group-hover:rotate-180 opacity-60 group-hover:opacity-100`}
-          />
-        )}
-      </div>
+const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-agu-red dark:focus-visible:outline-red-400';
+const ICON_BUTTON = `inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white ${FOCUS}`;
+const ROW = 'flex w-full items-center justify-between gap-4 py-3 text-left';
 
-      <span className={`block font-medium text-base sm:text-lg leading-tight truncate ${isVeg ? 'text-green-600 dark:text-green-400' : 'text-gray-800 dark:text-slate-200'}`}>
-        {item.name}
-      </span>
-    </div>
-
-    {/* Sağ Kısım: Kalori ve kcal yan yana */}
-    <div className="text-right shrink-0 min-w-[3.5rem] whitespace-nowrap">
-      <span className="text-sm font-bold text-[#C41230] dark:text-red-400">
-        {item.cal}
-      </span>
-      <span className="text-[10px] font-medium text-gray-400 dark:text-slate-500 uppercase ml-1">
-        kcal
-      </span>
-    </div>
-  </div>
+const Calories = ({ value }) => (
+  <span className="shrink-0 whitespace-nowrap text-sm tabular-nums text-zinc-500 dark:text-zinc-400">
+    {value} kcal
+  </span>
 );
 
-const DailyMenuCard = ({ menu, isToday, compact = false, expanded = false, isEnglish }) => {
+const Dish = ({ label, name, children, isVeg = false }) => (
+  <span className="min-w-0">
+    <span className={`block text-base font-medium leading-snug ${isVeg ? 'text-green-700 dark:text-green-400' : 'text-zinc-900 dark:text-zinc-100'}`}>
+      {name}
+    </span>
+    <span className="mt-0.5 flex items-center gap-2 text-sm text-zinc-500 dark:text-zinc-400">
+      {label}
+      {children}
+    </span>
+  </span>
+);
+
+const DailyMenu = ({ menu, compact = false, wide = false, isEnglish }) => {
   const [isVegMode, setIsVegMode] = useState(false);
   const lang = isEnglish ? 'en' : 'tr';
   const texts = LABELS[lang];
+  const mainDish = isVegMode ? menu.veg : menu.main;
+  const total = menu.soup.c + mainDish.c + menu.side.c + menu.extra.c;
 
-  if (!menu) return null;
-
-  const [y, m, d] = menu.date.split('-').map(Number);
-  const dateObj = new Date(y, m - 1, d);
-  const dateStr = dateObj.toLocaleDateString(isEnglish ? 'en-US' : 'tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
-
-  // İlgili dildeki veriyi seç
-  const soup = { name: menu.soup[lang], cal: menu.soup.c };
-  const main = { name: menu.main[lang], cal: menu.main.c };
-  const veg = { name: menu.veg[lang], cal: menu.veg.c };
-  const side = { name: menu.side[lang], cal: menu.side.c };
-  const extra = { name: menu.extra[lang], cal: menu.extra.c };
-  const dayName = isEnglish ? menu.dayEn : menu.dayTr;
+  // wide: geniş ekranda satırlar dört sütuna dönüşür
+  const row = wide ? `${ROW} lg:h-full lg:flex-col lg:items-start lg:px-5 lg:py-5` : ROW;
 
   return (
-    <div className={`bg-white dark:bg-zinc-900 rounded-2xl shadow-sm hover:shadow-xl dark:shadow-none border ${isToday ? 'border-[#C41230] ring-1 ring-[#C41230]/50' : 'border-gray-200 dark:border-zinc-800'} overflow-hidden transition-all duration-300 w-full h-full flex flex-col`}>
-      {isToday && (
-        <div className="bg-[#C41230] text-white text-center text-sm font-bold py-2 tracking-widest uppercase shadow-sm">
-          {texts.todayMenu}
-        </div>
-      )}
-      <div className={`p-4 sm:p-6 md:p-8 flex flex-col ${expanded ? 'justify-center h-full' : ''}`}>
-        <div className="flex justify-between items-center mb-6 pb-4 border-b border-gray-100 dark:border-slate-700/50">
-          <div>
-            <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-slate-100 mb-1">{dayName}</h3>
-            <p className="text-base text-gray-500 dark:text-slate-400 font-medium">{dateStr}</p>
-          </div>
-        </div>
+    <div>
+      <ul className={`${wide ? 'lg:grid lg:grid-cols-4 lg:divide-x lg:divide-y-0' : ''} divide-y divide-zinc-200 border-y border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800`}>
+        <li className={row}>
+          <Dish label={texts.soup} name={menu.soup[lang]} />
+          <Calories value={menu.soup.c} />
+        </li>
 
-        <div className="space-y-1 flex-1">
-          <MealCard title={texts.soup} item={soup} />
+        {/* Ana yemek satırı: dokununca vejetaryen seçeneğe geçer */}
+        <li>
+          <button
+            type="button"
+            onClick={() => setIsVegMode(!isVegMode)}
+            aria-pressed={isVegMode}
+            title={isVegMode ? texts.switchMain : texts.switchVeg}
+            className={`${row} group select-none ${FOCUS}`}
+          >
+            <Dish label={texts.main} name={mainDish[lang]} isVeg={isVegMode}>
+              <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium transition-colors ${isVegMode
+                ? 'border-green-700 bg-green-700 text-white'
+                : 'border-zinc-300 text-zinc-700 group-hover:border-green-700 group-hover:text-green-700 dark:border-zinc-700 dark:text-zinc-300 dark:group-hover:border-green-400 dark:group-hover:text-green-400'
+                }`}
+              >
+                <Leaf size={12} aria-hidden="true" />
+                {texts.veg}
+              </span>
+            </Dish>
+            <Calories value={mainDish.c} />
+          </button>
+        </li>
 
-          {/* Ana Yemek / Vejetaryen Geçişli Kart */}
-          <MealCard
-            title={isVegMode ? texts.veg : texts.main}
-            item={isVegMode ? veg : main}
-            isVeg={isVegMode}
-            toggleAction={() => setIsVegMode(!isVegMode)}
-          />
+        <li className={row}>
+          <Dish label={texts.side} name={menu.side[lang]} />
+          <Calories value={menu.side.c} />
+        </li>
 
-          <MealCard title={texts.side} item={side} />
-          {!compact && <MealCard title={texts.extra} item={extra} />}
-        </div>
+        {!compact && (
+          <li className={row}>
+            <Dish label={texts.extra} name={menu.extra[lang]} />
+            <Calories value={menu.extra.c} />
+          </li>
+        )}
+      </ul>
 
-        <div className="mt-6 pt-4 border-t border-gray-100 dark:border-slate-700/50 flex justify-between items-center">
-          <div className="text-sm text-gray-400 dark:text-slate-500 font-medium uppercase tracking-wide">
-            {texts.totalCal}
-          </div>
-          {/* Toplam Kalori ve kcal yan yana */}
-          <div className="text-right whitespace-nowrap">
-            <span className="text-xl font-bold text-[#C41230] dark:text-red-400">
-              {isVegMode
-                ? soup.cal + veg.cal + side.cal + extra.cal
-                : soup.cal + main.cal + side.cal + extra.cal
-              }
-            </span>
-            <span className="text-sm font-medium text-gray-400 dark:text-slate-500 uppercase ml-1">kcal</span>
-          </div>
-        </div>
-      </div>
+      <p className="flex items-baseline justify-between gap-4 pt-3 font-semibold">
+        <span>{texts.totalCal}</span>
+        <span className="whitespace-nowrap text-lg tabular-nums">
+          <span className="text-agu-red dark:text-red-400">{total}</span> kcal
+        </span>
+      </p>
     </div>
   );
 };
 
+const EmptyState = ({ title, description, children }) => (
+  <div className="border-y border-zinc-200 py-16 text-center dark:border-zinc-800">
+    <h2 className="text-lg font-semibold">{title}</h2>
+    <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{description}</p>
+    {children}
+  </div>
+);
+
 export default function AGUDiningApp() {
   const [viewMode, setViewMode] = useState('daily'); // 'daily', 'weekly', 'monthly'
-  const [currentRefDate, setCurrentRefDate] = useState(new Date());
+  const [currentRefDate, setCurrentRefDate] = useState(() => new Date());
 
-  // Dark mode state'ini localStorage'dan oku, yoksa sistem tercihini kullan
+  // Kayıtlı tercih yoksa sistem temasını kullan
   const [isDarkMode, setIsDarkMode] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('darkMode');
-      console.log('🚀 Initializing dark mode. localStorage value:', saved);
-      
-      let initialValue = false;
-      // Eğer kullanıcı daha önce bir tercih yapmışsa onu kullan
-      if (saved !== null) {
-        console.log('📦 Using saved preference:', saved);
-        initialValue = saved === 'true';
-      } else {
-        // Yoksa sistem tercihini kontrol et
-        initialValue = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        console.log('🖥️ No saved preference, using system preference:', initialValue ? 'dark' : 'light');
-      }
-      
-      if (initialValue) {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-      
-      return initialValue;
-    }
-    return false;
+    const saved = localStorage.getItem('darkMode');
+    if (saved !== null) return saved === 'true';
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
   });
+  const [isEnglish, setIsEnglish] = useState(() => localStorage.getItem('language') === 'en');
 
-  // Dil state'ini localStorage'dan oku
-  const [isEnglish, setIsEnglish] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('language');
-      return saved === 'en';
-    }
-    return false;
-  });
-
-  useEffect(() => {
-    setCurrentRefDate(new Date());
-  }, []);
-
-  // Dark mode sınıfını html etiketine ekle ve localStorage'a kaydet
-  useEffect(() => {
-    console.log('🎨 Dark mode effect triggered. isDarkMode:', isDarkMode);
-    if (isDarkMode) {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('darkMode', 'true');
-      console.log('✅ Set to DARK mode, saved to localStorage');
-    } else {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('darkMode', 'false');
-      console.log('✅ Set to LIGHT mode, saved to localStorage');
-    }
+  // Layout effect: ilk boyamadan önce uygulanır, tema yanıp sönmez
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('dark', isDarkMode);
+    localStorage.setItem('darkMode', String(isDarkMode));
   }, [isDarkMode]);
 
-  // Dil tercihini localStorage'a kaydet
   useEffect(() => {
+    document.documentElement.lang = isEnglish ? 'en' : 'tr';
     localStorage.setItem('language', isEnglish ? 'en' : 'tr');
   }, [isEnglish]);
 
-  // Explicit handler functions for better production reliability
-  const toggleDarkMode = () => {
-    console.log('🌓 Toggle clicked! Current mode:', isDarkMode ? 'dark' : 'light');
-    setIsDarkMode(prev => {
-      const newValue = !prev;
-      console.log('🌓 Changing to:', newValue ? 'dark' : 'light');
-      
-      if (newValue) {
-        document.documentElement.classList.add('dark');
-        localStorage.setItem('darkMode', 'true');
-      } else {
-        document.documentElement.classList.remove('dark');
-        localStorage.setItem('darkMode', 'false');
-      }
-      
-      return newValue;
-    });
-  };
-
-  const toggleLanguage = () => {
-    setIsEnglish(prev => !prev);
-  };
-
-  const goToToday = () => {
-    setCurrentRefDate(new Date());
-  };
-
-  const isRefDateToday = () => {
-    const today = new Date();
-    const current = currentRefDate;
-    
-    if (viewMode === 'daily') {
-      return today.getDate() === current.getDate() && 
-             today.getMonth() === current.getMonth() && 
-             today.getFullYear() === current.getFullYear();
-    }
-    if (viewMode === 'weekly') {
-      const getMonday = (d) => {
-        const day = d.getDay();
-        const diff = d.getDate() - day + (day === 0 ? -6 : 1);
-        return new Date(d.getFullYear(), d.getMonth(), diff).getTime();
-      };
-      return getMonday(today) === getMonday(current);
-    }
-    if (viewMode === 'monthly') {
-      return today.getMonth() === current.getMonth() && 
-             today.getFullYear() === current.getFullYear();
-    }
-    return false;
-  };
+  const lang = isEnglish ? 'en' : 'tr';
+  const locale = isEnglish ? 'en-US' : 'tr-TR';
+  const texts = LABELS[lang];
+  const today = new Date();
+  const todayStr = toDateString(today);
 
   const changeDate = (direction) => {
-    const newDate = new Date(currentRefDate);
-
     if (viewMode === 'monthly') {
+      const newDate = new Date(currentRefDate);
       newDate.setMonth(newDate.getMonth() + direction);
+      setCurrentRefDate(newDate);
     } else {
-      const days = viewMode === 'weekly' ? direction * 7 : direction;
-      newDate.setDate(newDate.getDate() + days);
+      setCurrentRefDate(addDays(currentRefDate, viewMode === 'weekly' ? direction * 7 : direction));
     }
-
-    setCurrentRefDate(newDate);
   };
 
-  const getFilteredMenus = () => {
-    const year = currentRefDate.getFullYear();
-    const month = String(currentRefDate.getMonth() + 1).padStart(2, '0');
-    const day = String(currentRefDate.getDate()).padStart(2, '0');
-    const refDateStr = `${year}-${month}-${day}`;
+  const monday = getMonday(currentRefDate);
+  const refDateStr = toDateString(currentRefDate);
+  const monthPrefix = refDateStr.slice(0, 7);
+  const weekDates = Array.from({ length: 7 }, (_, i) => toDateString(addDays(monday, i)));
 
-    if (viewMode === 'daily') {
-      const menu = RAW_MENU_ITEMS.find(m => m.date === refDateStr);
-      return menu ? [menu] : null;
-    }
+  const filteredMenus = RAW_MENU_ITEMS.filter((item) => {
+    if (viewMode === 'daily') return item.date === refDateStr;
+    if (viewMode === 'weekly') return weekDates.includes(item.date);
+    return item.date.startsWith(monthPrefix);
+  });
 
-    if (viewMode === 'weekly') {
-      const dayOfWeek = currentRefDate.getDay();
-      const diff = currentRefDate.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
-      const monday = new Date(currentRefDate);
-      monday.setDate(diff);
-
-      const weekDates = [];
-      for (let i = 0; i < 7; i++) {
-        const d = new Date(monday);
-        d.setDate(monday.getDate() + i);
-        const y = d.getFullYear();
-        const m = String(d.getMonth() + 1).padStart(2, '0');
-        const dy = String(d.getDate()).padStart(2, '0');
-        weekDates.push(`${y}-${m}-${dy}`);
-      }
-      return RAW_MENU_ITEMS.filter(m => weekDates.includes(m.date));
-    }
-
-    if (viewMode === 'monthly') {
-      const m = currentRefDate.getMonth();
-      const y = currentRefDate.getFullYear();
-      return RAW_MENU_ITEMS.filter(item => {
-        const [iy, im, id] = item.date.split('-').map(Number);
-        return (im - 1) === m && iy === y;
-      });
-    }
-
-    return [];
-  };
-
-  const filteredMenus = getFilteredMenus();
+  const isCurrentPeriod =
+    viewMode === 'daily' ? refDateStr === todayStr
+      : viewMode === 'weekly' ? weekDates.includes(todayStr)
+        : todayStr.startsWith(monthPrefix);
 
   const getNavTitle = () => {
-    const locale = isEnglish ? 'en-US' : 'tr-TR';
-    const options = { year: 'numeric', month: 'long' };
-
     if (viewMode === 'daily') {
-      return currentRefDate.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
+      const year = currentRefDate.getFullYear() === today.getFullYear() ? undefined : 'numeric';
+      return currentRefDate.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year });
     }
     if (viewMode === 'weekly') {
-      const day = currentRefDate.getDay();
-      const diff = currentRefDate.getDate() - day + (day === 0 ? -6 : 1);
-      const monday = new Date(currentRefDate);
-      monday.setDate(diff);
-      const sunday = new Date(monday);
-      sunday.setDate(monday.getDate() + 6);
-
-      return `${monday.getDate()} - ${sunday.getDate()} ${monday.toLocaleDateString(locale, { month: 'long' })}`;
+      return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' }).formatRange(monday, addDays(monday, 6));
     }
-    if (viewMode === 'monthly') {
-      return currentRefDate.toLocaleDateString(locale, options);
-    }
+    return currentRefDate.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
   };
 
+  const periodLabel = { daily: texts.today, weekly: texts.thisWeek, monthly: texts.thisMonth }[viewMode];
+
   const isCurrentMonthJanuary = currentRefDate.getMonth() === 0 && currentRefDate.getFullYear() === 2026;
-  const currentLabels = LABELS[isEnglish ? 'en' : 'tr'];
+  const weekday = currentRefDate.getDay();
+  const isWeekend = weekday === 0 || weekday === 6;
+
+  const renderContent = () => {
+    if (viewMode === 'daily') {
+      if (filteredMenus.length > 0) {
+        return <DailyMenu menu={filteredMenus[0]} wide isEnglish={isEnglish} />;
+      }
+      return (
+        <EmptyState
+          title={isCurrentMonthJanuary ? texts.noService : texts.noData}
+          description={isCurrentMonthJanuary ? texts.noServiceDesc : texts.dataNotFoundDesc}
+        >
+          {isWeekend && (
+            <div className="mt-6 flex flex-wrap justify-center gap-2">
+              {/* Cumartesi/Pazar'dan Cuma'ya veya Pazartesi'ye atla */}
+              <button type="button" onClick={() => setCurrentRefDate(addDays(currentRefDate, weekday === 6 ? -1 : -2))} className={`${ICON_BUTTON} border border-zinc-300 px-3 text-sm font-medium dark:border-zinc-700`}>
+                <ChevronLeft size={16} aria-hidden="true" />
+                {texts.prevWorkday}
+              </button>
+              <button type="button" onClick={() => setCurrentRefDate(addDays(currentRefDate, weekday === 6 ? 2 : 1))} className={`${ICON_BUTTON} border border-zinc-300 px-3 text-sm font-medium dark:border-zinc-700`}>
+                {texts.nextWorkday}
+                <ChevronRight size={16} aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </EmptyState>
+      );
+    }
+
+    if (filteredMenus.length === 0) {
+      return <EmptyState title={texts.noData} description={texts.dataNotFoundDesc} />;
+    }
+
+    return (
+      <div className="grid grid-cols-1 gap-x-10 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+        {filteredMenus.map((menu) => {
+          const [y, m, d] = menu.date.split('-').map(Number);
+          const isToday = menu.date === todayStr;
+          return (
+            <section key={menu.date}>
+              <h2 className="mb-2 flex items-center justify-between gap-3 text-lg font-semibold text-agu-red dark:text-red-400">
+                <span>
+                  {isEnglish ? menu.dayEn : menu.dayTr}{' '}
+                  <span className="font-normal">{new Date(y, m - 1, d).toLocaleDateString(locale, { day: 'numeric', month: 'long' })}</span>
+                </span>
+                {isToday && <span className="rounded-full bg-agu-red px-2.5 py-0.5 text-xs text-white">{texts.today}</span>}
+              </h2>
+              <DailyMenu menu={menu} compact={viewMode === 'monthly'} isEnglish={isEnglish} />
+            </section>
+          );
+        })}
+      </div>
+    );
+  };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-black font-sans text-gray-900 dark:text-slate-200 selection:bg-[#C41230] selection:text-white transition-colors duration-300 overflow-x-hidden">
-      <header className="bg-white dark:bg-zinc-900 backdrop-blur-md border-b border-gray-200 dark:border-zinc-800 sticky top-0 z-50 transition-colors duration-300">
-        <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center text-gray-900 dark:text-white font-bold text-base sm:text-lg tracking-tight flex-shrink-0">
-            <Clock className="mr-1.5 sm:mr-2 flex-shrink-0" size={20} />
-            <span className="whitespace-nowrap">11.00 - 14.30</span>
-          </div>
-
-          <div className="flex items-center space-x-1.5 sm:space-x-2 flex-shrink-0">
-            {/* Dil Değiştirme Butonu */}
-            <button
-              onClick={toggleLanguage}
-              className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-semibold bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-zinc-700 transition-colors flex-shrink-0"
-              title={isEnglish ? "Türkçe'ye Geç" : "Switch to English"}
-            >
-              <Languages size={16} className="sm:w-[18px] sm:h-[18px]" />
-              <span>{isEnglish ? 'EN' : 'TR'}</span>
-            </button>
-
-            <div className="w-px h-5 sm:h-6 bg-gray-200 dark:bg-zinc-700 mx-0.5 sm:mx-1 flex-shrink-0"></div>
-
-            {/* Tema Değiştirme Butonu */}
-            <button
-              onClick={toggleDarkMode}
-              className="p-1.5 sm:p-2 rounded-lg bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-zinc-700 transition-colors flex-shrink-0"
-              aria-label="Toggle Dark Mode"
-            >
-              {isDarkMode ? <Sun size={18} className="sm:w-[20px] sm:h-[20px]" /> : <Moon size={18} className="sm:w-[20px] sm:h-[20px]" />}
-            </button>
-          </div>
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-white font-sans text-zinc-900 selection:bg-agu-red selection:text-white dark:bg-black dark:text-zinc-100">
+      <header className="mx-auto flex h-16 w-full max-w-xl items-center justify-between px-4 lg:max-w-6xl">
+        <p className="flex items-center gap-2 text-sm font-medium tabular-nums text-zinc-600 dark:text-zinc-400" title={texts.hours}>
+          <Clock size={16} aria-hidden="true" />
+          <span className="sr-only">{texts.hours}: </span>
+          11.00 - 14.30
+        </p>
+        <div className="-mr-2 flex items-center">
+          <button type="button" onClick={() => setIsEnglish(!isEnglish)} className={`${ICON_BUTTON} px-2 text-sm font-semibold`} title={texts.switchLang}>
+            {isEnglish ? 'EN' : 'TR'}
+          </button>
+          <button type="button" onClick={() => setIsDarkMode(!isDarkMode)} className={ICON_BUTTON} aria-label={texts.toggleTheme}>
+            {isDarkMode ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+          </button>
         </div>
       </header>
 
-      <main className="flex-1 flex flex-col w-full max-w-[1600px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
-
-        <div className="flex flex-col md:flex-row justify-between items-center mb-6 sm:mb-8 gap-3 sm:gap-4 w-full">
-
-          {/* Görünüm Seçici (Daily/Weekly/Monthly) */}
-          <div className="flex bg-gray-100 dark:bg-zinc-900 p-1 rounded-xl border border-gray-200 dark:border-zinc-800 w-full md:w-auto shadow-sm">
-            {[
-              { id: 'daily', label: currentLabels.daily, icon: Calendar },
-              { id: 'weekly', label: currentLabels.weekly, icon: List },
-              { id: 'monthly', label: currentLabels.monthly, icon: Grid }
-            ].map((mode) => (
+      <main className="flex-1 px-4 py-2">
+        <div className="mx-auto max-w-xl lg:flex lg:max-w-6xl lg:items-center lg:justify-between">
+          {/* Görünüm seçici */}
+          <div className="flex rounded-xl bg-zinc-100 p-1 dark:bg-zinc-900 lg:w-80">
+            {['daily', 'weekly', 'monthly'].map((mode) => (
               <button
-                key={mode.id}
-                onClick={() => setViewMode(mode.id)}
-                className={`flex-1 md:flex-none flex items-center justify-center space-x-1.5 sm:space-x-2 px-3 sm:px-6 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex-shrink-0 whitespace-nowrap ${viewMode === mode.id
-                  ? 'bg-white dark:bg-zinc-700 text-gray-900 dark:text-white shadow-sm ring-1 ring-gray-200 dark:ring-zinc-600'
-                  : 'bg-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-white/80 dark:hover:bg-zinc-800'
+                key={mode}
+                type="button"
+                onClick={() => setViewMode(mode)}
+                aria-pressed={viewMode === mode}
+                className={`h-10 flex-1 rounded-lg text-sm font-medium ${FOCUS} ${viewMode === mode
+                  ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-white'
+                  : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
                   }`}
               >
-                <mode.icon size={16} />
-                <span>{mode.label}</span>
+                {texts[mode]}
               </button>
             ))}
           </div>
 
-          {/* Tarih Navigasyonu ve Bugün Butonu */}
-          <div className="flex items-center gap-2 sm:gap-3 w-full md:w-auto justify-between md:justify-end">
-            {/* Bugün Butonu */}
-            <button
-              onClick={goToToday}
-              disabled={isRefDateToday()}
-              className={`px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm border flex-shrink-0 whitespace-nowrap ${
-                isRefDateToday() 
-                  ? 'bg-gray-50 dark:bg-zinc-800/50 text-gray-400 dark:text-zinc-600 border-transparent cursor-not-allowed'
-                  : 'bg-white dark:bg-zinc-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-zinc-700 border-gray-200 dark:border-zinc-700 hover:text-gray-900 dark:hover:text-white'
-              }`}
-            >
-              {currentLabels.today}
+          {/* Tarih: tek yerde; "bugün" durumu veya bugüne dönüş altında */}
+          <div className="my-4 flex items-center justify-between gap-2 lg:w-96">
+            <button type="button" onClick={() => changeDate(-1)} className={`${ICON_BUTTON} -ml-2`} aria-label={texts.prev}>
+              <ChevronLeft size={22} aria-hidden="true" />
             </button>
-
-            {/* Tarih Navigasyonu */}
-            <div className="flex items-center space-x-2 sm:space-x-4 bg-gray-100 dark:bg-zinc-900 px-2 sm:px-4 py-1.5 sm:py-2.5 rounded-xl border border-gray-200 dark:border-zinc-800 flex-1 md:flex-none justify-between shadow-sm min-w-0">
-              <button
-                onClick={() => changeDate(-1)}
-                className="p-1 sm:p-1.5 rounded-lg bg-white dark:bg-zinc-800 hover:bg-gray-50 dark:hover:bg-zinc-700 text-gray-700 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors shadow-sm hover:shadow flex-shrink-0"
-              >
-                <ChevronLeft size={18} className="sm:w-[20px] sm:h-[20px]" />
-              </button>
-
-              <span className={`text-sm sm:text-base font-semibold text-gray-800 dark:text-slate-200 min-w-[120px] sm:min-w-[160px] text-center whitespace-nowrap truncate px-1 ${viewMode === 'monthly' ? 'flex-1' : ''}`}>
-                {getNavTitle()}
-              </span>
-
-              <button
-                onClick={() => changeDate(1)}
-                className="p-1 sm:p-1.5 rounded-lg bg-white dark:bg-zinc-800 hover:bg-gray-50 dark:hover:bg-zinc-700 text-gray-700 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors shadow-sm hover:shadow flex-shrink-0"
-              >
-                <ChevronRight size={18} className="sm:w-[20px] sm:h-[20px]" />
-              </button>
+            <div className="flex min-w-0 flex-col items-center text-center">
+              <h1 className="text-xl font-bold text-agu-red dark:text-red-400 lg:text-2xl">{getNavTitle()}</h1>
+              {isCurrentPeriod ? (
+                <p className="text-sm font-semibold leading-7 text-agu-red dark:text-red-400">{periodLabel}</p>
+              ) : (
+                <button type="button" onClick={() => setCurrentRefDate(new Date())} className={`rounded px-2 text-sm leading-7 text-zinc-600 underline underline-offset-4 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white ${FOCUS}`}>
+                  {texts.backToToday}
+                </button>
+              )}
             </div>
+            <button type="button" onClick={() => changeDate(1)} className={`${ICON_BUTTON} -mr-2`} aria-label={texts.next}>
+              <ChevronRight size={22} aria-hidden="true" />
+            </button>
           </div>
         </div>
 
-        <div className="flex-1 flex flex-col">
-          {viewMode === 'daily' ? (
-            <div className="flex-1 flex items-center justify-center w-full">
-              <div className="w-full max-w-2xl">
-                {filteredMenus && filteredMenus.length > 0 ? (
-                  <DailyMenuCard
-                    menu={filteredMenus[0]}
-                    isToday={filteredMenus[0].date === getTodayDateString()}
-                    expanded={true}
-                    isEnglish={isEnglish}
-                  />
-                ) : (
-                  <div className="flex flex-col items-center justify-center py-24 bg-white dark:bg-zinc-900 rounded-2xl border border-dashed border-gray-300 dark:border-zinc-800 w-full">
-                    <Utensils size={64} className="text-gray-400 dark:text-slate-600 mb-6" />
-                    <h3 className="text-2xl font-semibold text-gray-500 dark:text-slate-400">
-                      {isCurrentMonthJanuary ? currentLabels.noService : currentLabels.noData}
-                    </h3>
-                    <p className="text-gray-400 dark:text-slate-500 text-base mt-2">
-                      {isCurrentMonthJanuary
-                        ? currentLabels.noServiceDesc
-                        : currentLabels.dataNotFoundDesc}
-                    </p>
-
-                    {/* Hafta Sonu Akıllı Navigasyon */}
-                    {viewMode === 'daily' && (currentRefDate.getDay() === 0 || currentRefDate.getDay() === 6) && (
-                      <div className="flex items-center gap-2 sm:gap-4 mt-6 sm:mt-8 flex-wrap justify-center">
-                        <button
-                          onClick={() => {
-                            const newDate = new Date(currentRefDate);
-                            // Cumartesi (6) ise 1 gün geri (Cuma), Pazar (0) ise 2 gün geri (Cuma)
-                            newDate.setDate(newDate.getDate() - (newDate.getDay() === 6 ? 1 : 2));
-                            setCurrentRefDate(newDate);
-                          }}
-                          className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-white dark:bg-zinc-800 rounded-lg shadow-sm border border-gray-200 dark:border-zinc-700 text-gray-700 dark:text-gray-400 hover:text-[#C41230] dark:hover:text-red-400 hover:border-[#C41230]/30 dark:hover:border-red-400/30 transition-all flex-shrink-0"
-                        >
-                          <ChevronLeft size={16} />
-                          <span className="text-xs sm:text-sm font-semibold whitespace-nowrap">{currentLabels.prevWorkday}</span>
-                        </button>
-                        <button
-                          onClick={() => {
-                            const newDate = new Date(currentRefDate);
-                            // Cumartesi (6) ise 2 gün ileri (Pazartesi), Pazar (0) ise 1 gün ileri (Pazartesi)
-                            newDate.setDate(newDate.getDate() + (newDate.getDay() === 6 ? 2 : 1));
-                            setCurrentRefDate(newDate);
-                          }}
-                          className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-white dark:bg-zinc-800 rounded-lg shadow-sm border border-gray-200 dark:border-zinc-700 text-gray-700 dark:text-gray-400 hover:text-[#C41230] dark:hover:text-red-400 hover:border-[#C41230]/30 dark:hover:border-red-400/30 transition-all flex-shrink-0"
-                        >
-                          <span className="text-xs sm:text-sm font-semibold whitespace-nowrap">{currentLabels.nextWorkday}</span>
-                          <ChevronRight size={16} />
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 auto-rows-fr">
-              {filteredMenus && filteredMenus.length > 0 ? (
-                filteredMenus.map((menu) => (
-                  <DailyMenuCard
-                    key={menu.date}
-                    menu={menu}
-                    isToday={menu.date === getTodayDateString()}
-                    compact={viewMode === 'monthly'}
-                    isEnglish={isEnglish}
-                  />
-                ))
-              ) : (
-                <div className="col-span-full flex flex-col items-center justify-center flex-1 py-20 bg-white dark:bg-zinc-900 rounded-2xl border border-dashed border-gray-300 dark:border-zinc-800">
-                  <Calendar size={48} className="text-gray-400 dark:text-slate-600 mb-4" />
-                  <h3 className="text-xl font-semibold text-gray-500 dark:text-slate-400">{currentLabels.noData}</h3>
-                  <p className="text-gray-400 dark:text-slate-500 text-sm mt-2">{currentLabels.dataNotFoundDesc}</p>
-                </div>
-              )}
-            </div>
-          )}
+        <div className={`mx-auto max-w-xl lg:max-w-6xl lg:pt-4 ${viewMode === 'daily' || filteredMenus.length === 0 ? '' : 'pt-4 md:max-w-6xl'}`}>
+          {renderContent()}
         </div>
-
       </main>
 
       <footer className="py-6 text-center">
-        <span className="text-sm font-bold tracking-widest text-gray-300 dark:text-zinc-800 select-none">
-          BTY
-        </span>
+        <span className="select-none text-xs font-semibold tracking-widest text-zinc-400 dark:text-zinc-700">BTY</span>
       </footer>
     </div>
   );
