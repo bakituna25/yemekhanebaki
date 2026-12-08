@@ -1346,7 +1346,7 @@ const getMonday = (date) => addDays(date, -((date.getDay() + 6) % 7));
 
 const ROW = 'flex w-full items-center justify-between gap-4 py-3 text-left';
 const MUTED = 'text-zinc-600 dark:text-zinc-300';
-const RED = 'text-agu-red dark:text-red-400';
+const RED = 'text-agu-red dark:text-teal-400';
 const LINES = 'divide-zinc-200 border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800';
 
 const Calories = ({ value }) => (
@@ -1393,7 +1393,7 @@ const DailyMenu = ({ menu, heading = null, compact = false, wide = false, isEngl
             onClick={() => setIsVegMode(!isVegMode)}
             aria-pressed={isVegMode}
             title={isVegMode ? texts.switchMain : texts.switchVeg}
-            className={`${row} group select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-agu-red dark:focus-visible:outline-red-400`}
+            className={`${row} group select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-agu-red dark:focus-visible:outline-teal-400`}
           >
             <Dish label={texts.main} name={mainDish[lang]} isVeg={isVegMode}>
               <span className={`text-xs font-medium ${MUTED}`}>

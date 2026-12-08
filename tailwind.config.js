@@ -9,7 +9,7 @@ export default {
     extend: {
       colors: {
         agu: {
-          red: '#C41230',
+          red: '#069494',
         }
       }
     },
