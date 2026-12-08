@@ -1291,6 +1291,8 @@ const LABELS = {
     thisWeek: 'Bu hafta',
     thisMonth: 'Bu ay',
     backToToday: 'Bugüne dön',
+    backToWeek: 'Bu haftaya dön',
+    backToMonth: 'Bu aya dön',
     prev: 'Önceki',
     next: 'Sonraki',
     prevWorkday: 'Önceki İş Günü',
@@ -1322,6 +1324,8 @@ const LABELS = {
     thisWeek: 'This week',
     thisMonth: 'This month',
     backToToday: 'Back to today',
+    backToWeek: 'Back to this week',
+    backToMonth: 'Back to this month',
     prev: 'Previous',
     next: 'Next',
     prevWorkday: 'Prev Workday',
@@ -1648,7 +1652,7 @@ export default function AGUDiningApp() {
                   onClick={() => setCurrentRefDate(new Date())}
                   className={`flex h-7 items-center text-sm font-semibold ${RED} hover:underline`}
                 >
-                  {texts.backToToday}
+                  {{ daily: texts.backToToday, weekly: texts.backToWeek, monthly: texts.backToMonth }[viewMode]}
                 </button>
               )}
             </div>
