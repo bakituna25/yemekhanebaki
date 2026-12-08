@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useLayoutEffect } from 'react';
 import { ChevronRight, ChevronLeft, Clock, Moon, Sun, RefreshCw } from 'lucide-react';
-import { Button, SegmentedControl } from 'glisse';
 
 // Çoklu Dil Desteği İçin Veri Yapısı
 const RAW_MENU_ITEMS = [
@@ -1523,15 +1522,24 @@ export default function AGUDiningApp() {
           description={isCurrentMonthJanuary ? texts.noServiceDesc : texts.dataNotFoundDesc}
         >
           {isWeekend && (
-            <div className="mt-6 flex flex-wrap justify-center gap-2">
+            <div className="mt-6 flex flex-wrap justify-center gap-4">
               {/* Cumartesi/Pazar'dan Cuma'ya veya Pazartesi'ye atla */}
-              <Button size="lg" icon={<ChevronLeft aria-hidden="true" />} onClick={() => setCurrentRefDate(addDays(currentRefDate, weekday === 6 ? -1 : -2))}>
+              <button
+                type="button"
+                onClick={() => setCurrentRefDate(addDays(currentRefDate, weekday === 6 ? -1 : -2))}
+                className="inline-flex items-center gap-1 text-sm font-medium text-zinc-700 transition-colors hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white"
+              >
+                <ChevronLeft size={16} aria-hidden="true" />
                 {texts.prevWorkday}
-              </Button>
-              <Button size="lg" onClick={() => setCurrentRefDate(addDays(currentRefDate, weekday === 6 ? 2 : 1))}>
+              </button>
+              <button
+                type="button"
+                onClick={() => setCurrentRefDate(addDays(currentRefDate, weekday === 6 ? 2 : 1))}
+                className="inline-flex items-center gap-1 text-sm font-medium text-zinc-700 transition-colors hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white"
+              >
                 {texts.nextWorkday}
                 <ChevronRight size={16} aria-hidden="true" />
-              </Button>
+              </button>
             </div>
           )}
         </EmptyState>
@@ -1543,7 +1551,7 @@ export default function AGUDiningApp() {
     }
 
     return (
-      <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-3" data-glisse-refraction="off">
+      <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-3">
         {filteredMenus.map((menu) => {
           const [y, m, d] = menu.date.split('-').map(Number);
           const heading = (
@@ -1566,36 +1574,69 @@ export default function AGUDiningApp() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-hidden bg-white font-sans text-zinc-900 selection:bg-agu-red selection:text-white dark:bg-black dark:text-zinc-100" style={{ '--lg-fill': '#C41230' }}>
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-white font-sans text-zinc-900 selection:bg-agu-red selection:text-white dark:bg-black dark:text-zinc-100">
       <header className="mx-auto flex h-16 w-full max-w-xl items-center justify-between px-4 lg:max-w-6xl">
         <p className={`flex items-center gap-2 text-sm font-medium tabular-nums ${MUTED}`} title={texts.hours}>
           <Clock size={16} aria-hidden="true" />
           <span className="sr-only">{texts.hours}: </span>
           11.00 - 14.30
         </p>
-        <div className="flex items-center gap-2">
-          <Button size="lg" onClick={() => setIsEnglish(!isEnglish)} title={texts.switchLang}>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setIsEnglish(!isEnglish)}
+            title={texts.switchLang}
+            className="px-1.5 py-1 text-sm font-semibold text-zinc-700 transition-colors hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white"
+          >
             {isEnglish ? 'EN' : 'TR'}
-          </Button>
-          <Button size="lg" onClick={() => setIsDarkMode(!isDarkMode)} aria-label={texts.toggleTheme} icon={isDarkMode ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />} />
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsDarkMode(!isDarkMode)}
+            aria-label={texts.toggleTheme}
+            className="p-1.5 text-zinc-700 transition-colors hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white"
+          >
+            {isDarkMode ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+          </button>
         </div>
       </header>
 
       <main className="flex-1 px-4 py-2">
         <div className="mx-auto max-w-xl">
           <div className="flex justify-center">
-            <SegmentedControl
-              aria-label={texts.view}
-              size="lg"
-              items={['daily', 'weekly', 'monthly'].map((mode) => ({ value: mode, label: texts[mode] }))}
-              value={viewMode}
-              onValueChange={setViewMode}
-            />
+            <div role="tablist" aria-label={texts.view} className="flex items-center gap-6">
+              {['daily', 'weekly', 'monthly'].map((mode) => {
+                const active = viewMode === mode;
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setViewMode(mode)}
+                    className={`py-1 text-sm font-semibold transition-colors ${
+                      active
+                        ? RED
+                        : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+                    }`}
+                  >
+                    {texts[mode]}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Tarih: tek yerde; "bugün" durumu veya bugüne dönüş altında */}
           <div className="my-4 flex items-start justify-between gap-2">
-            <Button size="lg" onClick={() => changeDate(-1)} aria-label={texts.prev} icon={<ChevronLeft aria-hidden="true" />} />
+            <button
+              type="button"
+              onClick={() => changeDate(-1)}
+              aria-label={texts.prev}
+              className="p-2 text-zinc-700 transition-colors hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white"
+            >
+              <ChevronLeft size={20} aria-hidden="true" />
+            </button>
             <div className="flex min-w-0 flex-col items-center gap-2 text-center">
               <div className="flex min-h-10 items-center">
                 <h1 className={`text-lg font-bold lg:text-2xl ${viewMode === 'daily' && isCurrentPeriod ? RED : ''}`}>{getNavTitle()}</h1>
@@ -1603,10 +1644,23 @@ export default function AGUDiningApp() {
               {isCurrentPeriod ? (
                 <p className="flex h-7 items-center text-sm font-semibold">{periodLabel}</p>
               ) : (
-                <Button size="sm" onClick={() => setCurrentRefDate(new Date())}>{texts.backToToday}</Button>
+                <button
+                  type="button"
+                  onClick={() => setCurrentRefDate(new Date())}
+                  className={`flex h-7 items-center text-sm font-semibold ${RED} hover:underline`}
+                >
+                  {texts.backToToday}
+                </button>
               )}
             </div>
-            <Button size="lg" onClick={() => changeDate(1)} aria-label={texts.next} icon={<ChevronRight aria-hidden="true" />} />
+            <button
+              type="button"
+              onClick={() => changeDate(1)}
+              aria-label={texts.next}
+              className="p-2 text-zinc-700 transition-colors hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white"
+            >
+              <ChevronRight size={20} aria-hidden="true" />
+            </button>
           </div>
         </div>
 
