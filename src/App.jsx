@@ -1577,7 +1577,7 @@ export default function AGUDiningApp() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#FFEE8C] font-sans text-zinc-900 selection:bg-agu-red selection:text-white dark:bg-black dark:text-zinc-100">
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-white font-sans text-zinc-900 selection:bg-agu-red selection:text-white dark:bg-black dark:text-zinc-100">
       <header className="mx-auto flex h-16 w-full max-w-xl items-center justify-between px-4 lg:max-w-6xl">
         <p className={`flex items-center gap-2 text-sm font-medium tabular-nums ${MUTED}`} title={texts.hours}>
           <Clock size={16} aria-hidden="true" />
