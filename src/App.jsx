@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useLayoutEffect } from 'react';
-import { ChevronRight, ChevronLeft, Clock, Moon, Sun, RefreshCw } from 'lucide-react';
+import { ChevronRight, ChevronLeft, Clock, Moon, Sun } from 'lucide-react';
 
 // Çoklu Dil Desteği İçin Veri Yapısı
 const RAW_MENU_ITEMS = [
@@ -1285,6 +1285,8 @@ const LABELS = {
     dataNotFoundDesc: 'Bu tarih aralığı için menü verisi mevcut değil.',
     switchVeg: 'Vejetaryen Menüye Geç',
     switchMain: 'Klasik Menüye Geç',
+    switchToVeg: 'Vejetaryen yemek için tıkla',
+    switchToMain: 'Klasik yemek için tıkla',
     today: 'Bugün',
     thisWeek: 'Bu hafta',
     thisMonth: 'Bu ay',
@@ -1314,6 +1316,8 @@ const LABELS = {
     dataNotFoundDesc: 'No menu data available for this date range.',
     switchVeg: 'Switch to Vegetarian Menu',
     switchMain: 'Switch to Classic Menu',
+    switchToVeg: 'Tap for vegetarian meal',
+    switchToMain: 'Tap for classic meal',
     today: 'Today',
     thisWeek: 'This week',
     thisMonth: 'This month',
@@ -1392,13 +1396,12 @@ const DailyMenu = ({ menu, heading = null, compact = false, wide = false, isEngl
             className={`${row} group select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-agu-red dark:focus-visible:outline-red-400`}
           >
             <Dish label={texts.main} name={mainDish[lang]} isVeg={isVegMode}>
-              <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium transition-colors ${isVegMode
-                ? 'border-green-700 bg-green-700 text-white'
-                : 'border-zinc-300 text-zinc-700 group-hover:border-green-700 group-hover:text-green-700 dark:border-zinc-700 dark:text-zinc-300 dark:group-hover:border-green-400 dark:group-hover:text-green-400'
+              <span className={`text-xs font-medium underline-offset-2 transition-colors group-hover:underline ${isVegMode
+                ? 'text-green-700 dark:text-green-400'
+                : 'text-zinc-500 group-hover:text-green-700 dark:text-zinc-400 dark:group-hover:text-green-400'
                 }`}
               >
-                <RefreshCw size={12} strokeWidth={2.5} aria-hidden="true" className="transition-transform duration-300 group-hover:rotate-180" />
-                {texts.veg}
+                {isVegMode ? texts.switchToMain : texts.switchToVeg}
               </span>
             </Dish>
             <Calories value={mainDish.c} />
