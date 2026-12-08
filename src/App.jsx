@@ -1396,11 +1396,7 @@ const DailyMenu = ({ menu, heading = null, compact = false, wide = false, isEngl
             className={`${row} group select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-agu-red dark:focus-visible:outline-red-400`}
           >
             <Dish label={texts.main} name={mainDish[lang]} isVeg={isVegMode}>
-              <span className={`text-xs font-medium underline-offset-2 transition-colors group-hover:underline ${isVegMode
-                ? 'text-green-700 dark:text-green-400'
-                : 'text-zinc-500 group-hover:text-green-700 dark:text-zinc-400 dark:group-hover:text-green-400'
-                }`}
-              >
+              <span className={`text-xs font-medium ${MUTED}`}>
                 {isVegMode ? texts.switchToMain : texts.switchToVeg}
               </span>
             </Dish>
